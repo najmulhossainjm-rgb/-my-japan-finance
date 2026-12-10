@@ -71,6 +71,18 @@ footer{font-size:11px;color:var(--muted);text-align:center;padding:20px}
 </div><h2>রেমিট্যান্স রেকর্ড</h2><div class="card" id="rmList"></div>
 </section>
 <section id="docs" class="section">
+<h2>Pay Slip / Bonus Slip থেকে তথ্য পড়ুন</h2><div class="card">
+<label>Pay Slip / Bonus Slip ছবি (JPG/PNG) অথবা PDF নির্বাচন করুন</label>
+<input id="ocrFile" type="file" accept="image/jpeg,image/png,image/webp,application/pdf,.pdf">
+<button class="btn primary full" id="ocrStart" type="button" style="margin-top:10px">স্লিপ থেকে তথ্য পড়ুন</button>
+<p class="muted" id="ocrStatus">OCR প্রথমবার চালাতে ইন্টারনেট লাগবে। জাপানি লেখা পড়তে কিছু সময় লাগতে পারে।</p>
+<label>OCR-এ পাওয়া লেখা (প্রয়োজনে ঠিক করুন)</label><textarea id="ocrText" rows="7" placeholder="স্লিপের লেখা এখানে দেখা যাবে"></textarea>
+<div class="row"><div><label>ধরন</label><select id="ocrType"><option>বেতন</option><option>বোনাস</option><option>ওভারটাইম</option></select></div><div><label>তারিখ/মাস</label><input id="ocrDate" type="date"></div></div>
+<div class="row"><div><label>মোট (¥)</label><input id="ocrGross" type="number" min="0"></div><div><label>হাতে পাওয়া (¥)</label><input id="ocrNet" type="number" min="0"></div></div>
+<label>কর্তন (¥)</label><input id="ocrDeduct" type="number" min="0">
+<button class="btn full" id="ocrToSalary" type="button" style="margin-top:10px">তথ্য বেতন ফর্মে নিন</button>
+<p class="muted">গুরুত্বপূর্ণ: OCR ভুল পড়তে পারে। স্লিপের সঙ্গে মিলিয়ে মোট, হাতে পাওয়া ও কর্তন যাচাই করুন। এই ফাইল বা লেখা কোনো সার্ভারে আপলোড হয় না; OCR ফোনের ব্রাউজারেই হয়। OCR লাইব্রেরি/ভাষার ডেটা প্রথমবার ইন্টারনেট থেকে নামবে।</p>
+</div>
 <h2>ডকুমেন্ট সংরক্ষণ</h2><div class="card">
 <label>ডকুমেন্টের ধরন</label><select id="docType"><option>Pay Slip</option><option>Bonus Slip</option><option>Bill</option><option>Remittance Receipt</option><option>Tax / Insurance</option><option>Other</option></select>
 <label>ফাইল নির্বাচন করুন</label><input id="docFile" type="file" accept="image/*,.pdf">
@@ -93,6 +105,8 @@ footer{font-size:11px;color:var(--muted);text-align:center;padding:20px}
 </section>
 <footer>তথ্য এই ফোনের ব্রাউজারে থাকে। নিয়মিত Backup করে Google Drive-এ নিরাপদে রাখো।</footer>
 </main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
 const KEY='mjf_v1'; let data=JSON.parse(localStorage.getItem(KEY)||'{"salary":[],"tx":[],"remit":[],"docs":[]}');
 const money=(n,cur='¥')=>cur+Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2});
@@ -131,6 +145,42 @@ function restoreFile(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{
  }catch(e){alert('Backup ফাইলটি সঠিক নয় বা পড়া যাচ্ছে না।')} };r.readAsText(f)}
 document.getElementById('backupExport').onclick=backup;
 document.getElementById('restoreButton').onclick=()=>restoreFile(document.getElementById('restoreInput').files[0]);
+async function runOCR(){
+ const f=document.getElementById('ocrFile').files[0]; if(!f)return alert('প্রথমে JPG/PNG ছবি অথবা PDF নির্বাচন করুন');
+ const status=document.getElementById('ocrStatus'), textBox=document.getElementById('ocrText');
+ const btn=document.getElementById('ocrStart'); btn.disabled=true; status.textContent='ফাইল প্রস্তুত হচ্ছে...'; textBox.value='';
+ let worker;
+ try{
+  if(!window.Tesseract)throw new Error('OCR লাইব্রেরি লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।');
+  worker=await Tesseract.createWorker('jpn+eng',1,{logger:m=>{if(m.status)status.textContent=m.status+(m.progress?' '+Math.round(m.progress*100)+'%':'');},langPath:'https://tessdata.projectnaptha.com/4.0.0',workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/worker.min.js',corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@5'});
+  let resultText='';
+  if(f.type==='application/pdf'||f.name.toLowerCase().endsWith('.pdf')){
+   if(!window.pdfjsLib)throw new Error('PDF reader লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।');
+   pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+   const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;
+   const max=Math.min(pdf.numPages,5);
+   for(let n=1;n<=max;n++){status.textContent='PDF পৃষ্ঠা '+n+'/'+max+' পড়া হচ্ছে...';const page=await pdf.getPage(n);const vp=page.getViewport({scale:2});const canvas=document.createElement('canvas');canvas.width=vp.width;canvas.height=vp.height;await page.render({canvasContext:canvas.getContext('2d'),viewport:vp}).promise;const r=await worker.recognize(canvas);resultText+='\n--- Page '+n+' ---\n'+r.data.text;}
+   if(pdf.numPages>5)status.textContent='প্রথম ৫টি পৃষ্ঠা পড়া হয়েছে (PDF-এ আরও পৃষ্ঠা আছে)।';
+  }else{
+   const r=await worker.recognize(f);resultText=r.data.text;
+  }
+  textBox.value=resultText;
+  const nums=resultText.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).match(/[0-9][0-9,]*/g)||[];
+  const vals=nums.map(x=>Number(x.replace(/,/g,''))).filter(x=>Number.isFinite(x)&&x>=1000);
+  // Suggest only: choose largest amount as gross and smallest plausible amount as take-home; user must verify.
+  if(vals.length){document.getElementById('ocrGross').value=Math.max(...vals);document.getElementById('ocrNet').value=Math.min(...vals);}
+  const deductMatch=resultText.match(/(?:控除合計|控除額|控除合計額)[^0-9０-９]{0,12}([0-9,０-９]+)/);
+  if(deductMatch)document.getElementById('ocrDeduct').value=Number(deductMatch[1].replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/,/g,''));
+  status.textContent='পড়া শেষ। নিচের টাকার অঙ্কগুলো স্লিপের সঙ্গে মিলিয়ে যাচাই করুন।';
+ }catch(e){status.textContent='পড়া যায়নি: '+e.message;}
+ finally{if(worker)await worker.terminate();btn.disabled=false;}
+}
+document.getElementById('ocrStart').addEventListener('click',runOCR);
+document.getElementById('ocrToSalary').addEventListener('click',()=>{
+ const fields={salType:'ocrType',salDate:'ocrDate',salGross:'ocrGross',salNet:'ocrNet',salDeduct:'ocrDeduct'};
+ Object.entries(fields).forEach(([to,from])=>document.getElementById(to).value=document.getElementById(from).value);
+ document.querySelector('[data-tab="salary"]').click();
+});
 render();
 if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
 </script></body></html>
