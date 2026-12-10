@@ -1,4 +1,4 @@
-const CACHE = 'mjf-cache-v2';
+const CACHE = 'mjf-cache-v3';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', event => {

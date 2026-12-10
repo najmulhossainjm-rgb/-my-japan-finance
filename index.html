@@ -49,7 +49,7 @@ footer{font-size:11px;color:var(--muted);text-align:center;padding:20px}
 <h2>বেতন ও বোনাস যোগ করুন</h2><div class="card">
 <div class="row"><div><label>ধরন</label><select id="salType"><option>বেতন</option><option>বোনাস</option><option>ওভারটাইম</option></select></div><div><label>তারিখ/মাস</label><input id="salDate" type="date"></div></div>
 <div class="row"><div><label>মোট (¥)</label><input id="salGross" type="number" min="0"></div><div><label>হাতে পাওয়া (¥)</label><input id="salNet" type="number" min="0"></div></div>
-<label>কর্তন (¥)</label><input id="salDeduct" type="number" min="0"><label>নোট</label><input id="salNote">
+<label>মোট কর্তন (¥) — অটোমেটিক হিসাব</label><input id="salDeduct" type="number" min="0" readonly><label>নোট</label><input id="salNote">
 <button class="btn primary full" onclick="addSalary()">সংরক্ষণ করুন</button></div><h2>রেকর্ড</h2><div class="card" id="salaryList"></div>
 </section>
 <section id="transactions" class="section">
@@ -79,7 +79,7 @@ footer{font-size:11px;color:var(--muted);text-align:center;padding:20px}
 <label>OCR-এ পাওয়া লেখা (প্রয়োজনে ঠিক করুন)</label><textarea id="ocrText" rows="7" placeholder="স্লিপের লেখা এখানে দেখা যাবে"></textarea>
 <div class="row"><div><label>ধরন</label><select id="ocrType"><option>বেতন</option><option>বোনাস</option><option>ওভারটাইম</option></select></div><div><label>তারিখ/মাস</label><input id="ocrDate" type="date"></div></div>
 <div class="row"><div><label>মোট (¥)</label><input id="ocrGross" type="number" min="0"></div><div><label>হাতে পাওয়া (¥)</label><input id="ocrNet" type="number" min="0"></div></div>
-<label>কর্তন (¥)</label><input id="ocrDeduct" type="number" min="0">
+<label>মোট কর্তন (¥) — অটোমেটিক হিসাব</label><input id="ocrDeduct" type="number" min="0" readonly>
 <button class="btn full" id="ocrToSalary" type="button" style="margin-top:10px">তথ্য বেতন ফর্মে নিন</button>
 <p class="muted">গুরুত্বপূর্ণ: OCR ভুল পড়তে পারে। স্লিপের সঙ্গে মিলিয়ে মোট, হাতে পাওয়া ও কর্তন যাচাই করুন। এই ফাইল বা লেখা কোনো সার্ভারে আপলোড হয় না; OCR ফোনের ব্রাউজারেই হয়। OCR লাইব্রেরি/ভাষার ডেটা প্রথমবার ইন্টারনেট থেকে নামবে।</p>
 </div>
@@ -114,7 +114,10 @@ const save=()=>{localStorage.setItem(KEY,JSON.stringify(data));render()};
 const val=id=>document.getElementById(id).value;
 const num=id=>Number(val(id)||0);
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,.section').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(b.dataset.tab).classList.add('active')});
-function addSalary(){if(!num('salGross')&&!num('salNet'))return alert('পরিমাণ লিখুন');data.salary.push({type:val('salType'),date:val('salDate'),gross:num('salGross'),net:num('salNet'),deduct:num('salDeduct'),note:val('salNote')});['salGross','salNet','salDeduct','salNote'].forEach(x=>document.getElementById(x).value='');save()}
+function updateDeduction(grossId,netId,deductId){const gross=Number(document.getElementById(grossId).value||0),net=Number(document.getElementById(netId).value||0);document.getElementById(deductId).value=(gross||net)?Math.max(0,gross-net):'';}
+['salGross','salNet'].forEach(id=>document.getElementById(id).addEventListener('input',()=>updateDeduction('salGross','salNet','salDeduct')));
+['ocrGross','ocrNet'].forEach(id=>document.getElementById(id).addEventListener('input',()=>updateDeduction('ocrGross','ocrNet','ocrDeduct')));
+function addSalary(){if(!num('salGross')&&!num('salNet'))return alert('পরিমাণ লিখুন');const gross=num('salGross'),net=num('salNet');if(net>gross&&gross>0)return alert('হাতে পাওয়া টাকা মোট বেতনের চেয়ে বেশি হতে পারে না');data.salary.push({type:val('salType'),date:val('salDate'),gross,net,deduct:Math.max(0,gross-net),note:val('salNote')});['salGross','salNet','salDeduct','salNote'].forEach(x=>document.getElementById(x).value='');save()}
 function addTx(){if(!num('txAmount'))return alert('পরিমাণ লিখুন');data.tx.push({type:val('txType'),date:val('txDate'),cat:val('txCat'),desc:val('txDesc'),amount:num('txAmount')});document.getElementById('txAmount').value='';document.getElementById('txDesc').value='';save()}
 function calcRemit(){document.getElementById('rmCalc').textContent='৳'+Math.round(num('rmYen')*num('rmRate')).toLocaleString('en-US')}
 function addRemit(){if(!num('rmYen')||!num('rmRate'))return alert('পাঠানো ইয়েন ও City Express রেট লিখুন');data.remit.push({date:val('rmDate'),yen:num('rmYen'),rate:num('rmRate'),fee:num('rmFee'),received:num('rmReceived'),ref:val('rmRef')});['rmYen','rmRate','rmReceived','rmRef'].forEach(x=>document.getElementById(x).value='');document.getElementById('rmFee').value='0';save()}
@@ -170,15 +173,17 @@ async function runOCR(){
   // Suggest only: choose largest amount as gross and smallest plausible amount as take-home; user must verify.
   if(vals.length){document.getElementById('ocrGross').value=Math.max(...vals);document.getElementById('ocrNet').value=Math.min(...vals);}
   const deductMatch=resultText.match(/(?:控除合計|控除額|控除合計額)[^0-9０-９]{0,12}([0-9,０-９]+)/);
-  if(deductMatch)document.getElementById('ocrDeduct').value=Number(deductMatch[1].replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/,/g,''));
+  if(deductMatch){ /* OCR value is informational; deduction is calculated from gross minus take-home. */ }
+  updateDeduction('ocrGross','ocrNet','ocrDeduct');
   status.textContent='পড়া শেষ। নিচের টাকার অঙ্কগুলো স্লিপের সঙ্গে মিলিয়ে যাচাই করুন।';
  }catch(e){status.textContent='পড়া যায়নি: '+e.message;}
  finally{if(worker)await worker.terminate();btn.disabled=false;}
 }
 document.getElementById('ocrStart').addEventListener('click',runOCR);
 document.getElementById('ocrToSalary').addEventListener('click',()=>{
- const fields={salType:'ocrType',salDate:'ocrDate',salGross:'ocrGross',salNet:'ocrNet',salDeduct:'ocrDeduct'};
+ const fields={salType:'ocrType',salDate:'ocrDate',salGross:'ocrGross',salNet:'ocrNet'};
  Object.entries(fields).forEach(([to,from])=>document.getElementById(to).value=document.getElementById(from).value);
+ updateDeduction('salGross','salNet','salDeduct');
  document.querySelector('[data-tab="salary"]').click();
 });
 render();
