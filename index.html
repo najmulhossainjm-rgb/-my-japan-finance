@@ -77,7 +77,21 @@ footer{font-size:11px;color:var(--muted);text-align:center;padding:20px}
 <button class="btn primary full" onclick="addDoc()">ফাইল সংরক্ষণ করুন</button>
 <p class="muted">ফাইল এই ফোনের ব্রাউজারে রাখা হবে। ব্রাউজারের ডেটা মুছলে ফাইল হারাতে পারে—নিয়মিত Backup নিন।</p></div><h2>সংরক্ষিত ফাইল</h2><div class="card" id="docList"></div>
 </section>
-<footer>ডেটা এই ডিভাইসেই সংরক্ষিত থাকে। অ্যাপের Backup নিয়মিত Export করুন।</footer>
+<section id="backup" class="section active" style="display:block;margin-top:18px">
+<h2>Backup ও Restore</h2>
+<div class="card">
+<p>তোমার বেতন, খরচ, রেমিট্যান্স ও ডকুমেন্টের তথ্য JSON ফাইলে সংরক্ষণ করো।</p>
+<button class="btn primary full" id="backupExport" type="button">Backup ফাইল তৈরি করুন</button>
+<p class="muted">ফাইলটি ফোনে Download হবে। এরপর Google Drive খুলে + New → File upload দিয়ে JSON ফাইলটি আপলোড করো।</p>
+<a class="btn full" style="display:block;text-align:center;text-decoration:none;margin-top:8px" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener">Google Drive খুলুন ↗</a>
+<hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+<label for="restoreInput">আগের Backup ফিরিয়ে আনুন (JSON)</label>
+<input id="restoreInput" type="file" accept=".json,application/json">
+<button class="btn full" id="restoreButton" type="button" style="margin-top:8px">Backup Restore করুন</button>
+<p class="muted">Restore করলে বর্তমান অ্যাপের তথ্য Backup ফাইলের তথ্য দিয়ে প্রতিস্থাপিত হবে। আগে বর্তমান তথ্যের Backup করে নাও।</p>
+</div>
+</section>
+<footer>তথ্য এই ফোনের ব্রাউজারে থাকে। নিয়মিত Backup করে Google Drive-এ নিরাপদে রাখো।</footer>
 </main>
 <script>
 const KEY='mjf_v1'; let data=JSON.parse(localStorage.getItem(KEY)||'{"salary":[],"tx":[],"remit":[],"docs":[]}');
@@ -102,10 +116,21 @@ function render(){
  list('rmList',data.remit,x=>`${money(x.yen)} × ${x.rate} = ${money(x.yen*x.rate,'৳')} · পেয়েছেন ${money(x.received,'৳')}`);
  document.getElementById('docList').innerHTML=data.docs.length?data.docs.map((x,i)=>`<div class="item"><div><b>${x.type}</b><div class="muted">${x.name}</div><a href="${x.data}" download="${x.name}">ফাইল খুলুন/ডাউনলোড</a></div><button class="btn" onclick="del('docList',${i})">মুছুন</button></div>`).join(''):'<div class="muted">কোনো ফাইল নেই</div>';
 }
-function backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='my-japan-finance-backup.json';a.click()}
-function restoreFile(f){const r=new FileReader();r.onload=()=>{try{data=JSON.parse(r.result);save();alert('Backup ফিরিয়ে আনা হয়েছে')}catch(e){alert('Backup ফাইলটি সঠিক নয়')}};r.readAsText(f)}
-const bk=document.createElement('button');bk.className='btn';bk.textContent='Backup Export';bk.onclick=backup;document.querySelector('footer').before(bk);
-const ri=document.createElement('input');ri.type='file';ri.accept='.json';ri.style.maxWidth='220px';ri.onchange=()=>ri.files[0]&&restoreFile(ri.files[0]);document.querySelector('footer').before(ri);
+function backup(){
+ const payload={app:'My Japan Finance',version:1,exportedAt:new Date().toISOString(),data};
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob);const a=document.createElement('a');
+ a.href=url;a.download='my-japan-finance-backup-'+new Date().toISOString().slice(0,10)+'.json';
+ document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function restoreFile(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{
+ const parsed=JSON.parse(r.result);const restored=parsed.data||parsed;
+ if(!restored||!Array.isArray(restored.salary)||!Array.isArray(restored.tx)||!Array.isArray(restored.remit)||!Array.isArray(restored.docs))throw new Error('invalid');
+ if(!confirm('বর্তমান তথ্য Backup ফাইলের তথ্য দিয়ে প্রতিস্থাপন হবে। চালিয়ে যাবেন?'))return;
+ data=restored;save();alert('Backup সফলভাবে Restore হয়েছে');
+ }catch(e){alert('Backup ফাইলটি সঠিক নয় বা পড়া যাচ্ছে না।')} };r.readAsText(f)}
+document.getElementById('backupExport').onclick=backup;
+document.getElementById('restoreButton').onclick=()=>restoreFile(document.getElementById('restoreInput').files[0]);
 render();
 if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
 </script></body></html>
