@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17365d"><meta name="description" content="Personal finance tracker for Japan">
+<link rel="manifest" href="manifest.webmanifest">
+<title>My Japan Finance</title>
+<style>
+:root{--navy:#17365d;--blue:#eaf2fb;--bg:#f4f6fa;--ink:#172033;--muted:#687386;--line:#e2e7ef;--green:#16834a;--red:#c0392b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif;color:var(--ink)}
+header{background:var(--navy);color:white;padding:22px 18px 18px;border-radius:0 0 22px 22px}
+.top{display:flex;justify-content:space-between;align-items:center}.brand{font-weight:750;font-size:19px}.sub{font-size:12px;color:#cbd8ea}
+.balance{margin-top:20px;font-size:12px;color:#d7e4f4}.amount{font-size:30px;font-weight:800;margin-top:3px}
+main{max-width:760px;margin:auto;padding:15px 14px 90px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:-2px}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 2px 8px #162b4908}
+.metric small{color:var(--muted)}.metric strong{display:block;font-size:19px;margin-top:5px}
+nav{display:flex;gap:7px;overflow:auto;padding:13px 0;position:sticky;top:0;background:var(--bg);z-index:2}
+nav button,.btn{border:0;border-radius:11px;padding:10px 13px;background:#e6ebf3;color:#24344c;font-weight:650;white-space:nowrap}
+nav button.active,.primary{background:var(--navy);color:white}
+h2{font-size:17px;margin:8px 0 12px}.section{display:none}.section.active{display:block}
+label{display:block;font-size:13px;color:#526075;margin:10px 0 5px}
+input,select,textarea{width:100%;border:1px solid #d6deea;border-radius:10px;padding:11px;font:inherit;background:white;color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}.form-actions{display:flex;gap:8px;margin-top:13px}.btn{cursor:pointer}.full{width:100%}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}
+.item{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+.muted{color:var(--muted);font-size:12px}.positive{color:var(--green)}.negative{color:var(--red)}
+.hidden{display:none!important}.pill{font-size:11px;background:var(--blue);padding:4px 8px;border-radius:99px}
+footer{font-size:11px;color:var(--muted);text-align:center;padding:20px}
+@media(min-width:600px){main{padding-top:22px}.grid{grid-template-columns:repeat(4,1fr)}}
+</style></head>
+<body>
+<header><div class="top"><div><div class="brand">My Japan Finance</div><div class="sub">আপনার ব্যক্তিগত আয়-ব্যয়ের হিসাব</div></div><span class="pill">JPY · BDT</span></div>
+<div class="balance">বর্তমান হিসাবি অবশিষ্ট</div><div class="amount" id="balance">¥0</div></header>
+<main>
+<div class="grid">
+ <div class="card metric"><small>মোট আয়</small><strong id="income">¥0</strong></div>
+ <div class="card metric"><small>মোট খরচ</small><strong id="expense">¥0</strong></div>
+ <div class="card metric"><small>বাংলাদেশে পাঠানো</small><strong id="sent">¥0</strong></div>
+ <div class="card metric"><small>মোট সঞ্চয়*</small><strong id="saving">¥0</strong></div>
+</div>
+<nav>
+<button class="active" data-tab="home">ওভারভিউ</button><button data-tab="salary">বেতন/বোনাস</button><button data-tab="transactions">আয়-খরচ</button><button data-tab="remit">রেমিট্যান্স</button><button data-tab="docs">ডকুমেন্ট</button>
+</nav>
+<section id="home" class="section active">
+<h2>সারাংশ</h2><div class="card"><div class="item"><span>বেতন + বোনাস</span><b id="salaryTotal">¥0</b></div><div class="item"><span>অন্য আয়</span><b id="otherIncome">¥0</b></div><div class="item"><span>খরচ</span><b id="expense2">¥0</b></div><div class="item"><span>বাংলাদেশে পাঠানো</span><b id="sent2">¥0</b></div><div class="item"><span>বাংলাদেশে প্রাপক পেয়েছেন</span><b id="bdtTotal">৳0</b></div></div>
+<p class="muted">*সঞ্চয় = আয় − খরচ − পাঠানো টাকা। নিজের ব্যাংক ব্যালেন্সের সঙ্গে মিলিয়ে নেবেন।</p>
+</section>
+<section id="salary" class="section">
+<h2>বেতন ও বোনাস যোগ করুন</h2><div class="card">
+<div class="row"><div><label>ধরন</label><select id="salType"><option>বেতন</option><option>বোনাস</option><option>ওভারটাইম</option></select></div><div><label>তারিখ/মাস</label><input id="salDate" type="date"></div></div>
+<div class="row"><div><label>মোট (¥)</label><input id="salGross" type="number" min="0"></div><div><label>হাতে পাওয়া (¥)</label><input id="salNet" type="number" min="0"></div></div>
+<label>কর্তন (¥)</label><input id="salDeduct" type="number" min="0"><label>নোট</label><input id="salNote">
+<button class="btn primary full" onclick="addSalary()">সংরক্ষণ করুন</button></div><h2>রেকর্ড</h2><div class="card" id="salaryList"></div>
+</section>
+<section id="transactions" class="section">
+<h2>আয় বা খরচ যোগ করুন</h2><div class="card">
+<div class="row"><div><label>ধরন</label><select id="txType"><option>খরচ</option><option>আয়</option></select></div><div><label>তারিখ</label><input id="txDate" type="date"></div></div>
+<label>বিভাগ</label><select id="txCat"><option>খাবার</option><option>বাজার</option><option>বাসা</option><option>মোবাইল/ইন্টারনেট</option><option>পরিবহন</option><option>স্বাস্থ্য</option><option>কাপড়</option><option>বিনোদন</option><option>অন্যান্য</option></select>
+<label>বিবরণ</label><input id="txDesc" placeholder="যেমন: সুপারমার্কেট"><label>পরিমাণ (¥)</label><input id="txAmount" type="number" min="0">
+<button class="btn primary full" onclick="addTx()">সংরক্ষণ করুন</button></div><h2>রেকর্ড</h2><div class="card" id="txList"></div>
+</section>
+<section id="remit" class="section">
+<h2>City Express রেমিট্যান্স</h2><div class="card">
+<div class="row"><div><label>তারিখ</label><input id="rmDate" type="date"></div><div><label>পাঠানো (¥)</label><input id="rmYen" type="number" min="0" oninput="calcRemit()"></div></div>
+<div class="row"><div><label>City Express রেট (৳/¥)</label><input id="rmRate" type="number" step="0.0001" placeholder="আজকের রেট লিখুন" oninput="calcRemit()"></div><div><label>ফি (¥)</label><input id="rmFee" type="number" min="0" value="0" oninput="calcRemit()"></div></div>
+<div class="item"><span>আনুমানিক BDT</span><b id="rmCalc">৳0</b></div>
+<label>প্রাপক প্রকৃত পেয়েছেন (৳)</label><input id="rmReceived" type="number" min="0"><label>রসিদ/রেফারেন্স</label><input id="rmRef">
+<button class="btn primary full" onclick="addRemit()">সংরক্ষণ করুন</button>
+<p class="muted">City Express-এর লাইভ রেট স্বয়ংক্রিয়ভাবে নিশ্চিত করা যাচ্ছে না। পাঠানোর আগে তাদের অ্যাপ/অফিসিয়াল রেট পেজে আজকের রেট দেখে এখানে লিখুন।</p>
+<a href="https://cityremit.com/ja/exchange-rates/" target="_blank">City Express-এর রেট দেখুন ↗</a>
+</div><h2>রেমিট্যান্স রেকর্ড</h2><div class="card" id="rmList"></div>
+</section>
+<section id="docs" class="section">
+<h2>ডকুমেন্ট সংরক্ষণ</h2><div class="card">
+<label>ডকুমেন্টের ধরন</label><select id="docType"><option>Pay Slip</option><option>Bonus Slip</option><option>Bill</option><option>Remittance Receipt</option><option>Tax / Insurance</option><option>Other</option></select>
+<label>ফাইল নির্বাচন করুন</label><input id="docFile" type="file" accept="image/*,.pdf">
+<button class="btn primary full" onclick="addDoc()">ফাইল সংরক্ষণ করুন</button>
+<p class="muted">ফাইল এই ফোনের ব্রাউজারে রাখা হবে। ব্রাউজারের ডেটা মুছলে ফাইল হারাতে পারে—নিয়মিত Backup নিন।</p></div><h2>সংরক্ষিত ফাইল</h2><div class="card" id="docList"></div>
+</section>
+<footer>ডেটা এই ডিভাইসেই সংরক্ষিত থাকে। অ্যাপের Backup নিয়মিত Export করুন।</footer>
+</main>
+<script>
+const KEY='mjf_v1'; let data=JSON.parse(localStorage.getItem(KEY)||'{"salary":[],"tx":[],"remit":[],"docs":[]}');
+const money=(n,cur='¥')=>cur+Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2});
+const save=()=>{localStorage.setItem(KEY,JSON.stringify(data));render()};
+const val=id=>document.getElementById(id).value;
+const num=id=>Number(val(id)||0);
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,.section').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(b.dataset.tab).classList.add('active')});
+function addSalary(){if(!num('salGross')&&!num('salNet'))return alert('পরিমাণ লিখুন');data.salary.push({type:val('salType'),date:val('salDate'),gross:num('salGross'),net:num('salNet'),deduct:num('salDeduct'),note:val('salNote')});['salGross','salNet','salDeduct','salNote'].forEach(x=>document.getElementById(x).value='');save()}
+function addTx(){if(!num('txAmount'))return alert('পরিমাণ লিখুন');data.tx.push({type:val('txType'),date:val('txDate'),cat:val('txCat'),desc:val('txDesc'),amount:num('txAmount')});document.getElementById('txAmount').value='';document.getElementById('txDesc').value='';save()}
+function calcRemit(){document.getElementById('rmCalc').textContent='৳'+Math.round(num('rmYen')*num('rmRate')).toLocaleString('en-US')}
+function addRemit(){if(!num('rmYen')||!num('rmRate'))return alert('পাঠানো ইয়েন ও City Express রেট লিখুন');data.remit.push({date:val('rmDate'),yen:num('rmYen'),rate:num('rmRate'),fee:num('rmFee'),received:num('rmReceived'),ref:val('rmRef')});['rmYen','rmRate','rmReceived','rmRef'].forEach(x=>document.getElementById(x).value='');document.getElementById('rmFee').value='0';save()}
+async function addDoc(){const f=document.getElementById('docFile').files[0];if(!f)return alert('ফাইল নির্বাচন করুন');if(f.size>4*1024*1024)return alert('প্রতি ফাইল সর্বোচ্চ 4MB');const b64=await new Promise((res,rej)=>{let r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});data.docs.push({type:val('docType'),name:f.name,mime:f.type,data:b64,date:new Date().toISOString().slice(0,10)});document.getElementById('docFile').value='';try{save()}catch(e){alert('স্টোরেজ পূর্ণ। কিছু ফাইল মুছুন বা Backup নিন।')}}
+function list(el,arr,fn){document.getElementById(el).innerHTML=arr.length?arr.map((x,i)=>`<div class="item"><div><b>${fn(x)}</b><div class="muted">${x.date||''}</div></div><button class="btn" onclick="del('${el}',${i})">মুছুন</button></div>`).join(''):'<div class="muted">এখনো কোনো রেকর্ড নেই</div>'}
+function del(el,i){let k={salaryList:'salary',txList:'tx',rmList:'remit',docList:'docs'}[el];if(confirm('এই রেকর্ড মুছবেন?')){data[k].splice(i,1);save()}}
+function render(){
+ const gross=data.salary.reduce((s,x)=>s+x.net,0), other=data.tx.filter(x=>x.type==='আয়').reduce((s,x)=>s+x.amount,0), exp=data.tx.filter(x=>x.type==='খরচ').reduce((s,x)=>s+x.amount,0), sent=data.remit.reduce((s,x)=>s+x.yen,0), bdt=data.remit.reduce((s,x)=>s+x.received,0), salgross=data.salary.reduce((s,x)=>s+x.gross,0);
+ document.getElementById('balance').textContent=money(gross+other-exp-sent);document.getElementById('income').textContent=money(gross+other);document.getElementById('expense').textContent=money(exp);document.getElementById('sent').textContent=money(sent);document.getElementById('saving').textContent=money(gross+other-exp-sent);
+ document.getElementById('salaryTotal').textContent=money(salgross);document.getElementById('otherIncome').textContent=money(other);document.getElementById('expense2').textContent=money(exp);document.getElementById('sent2').textContent=money(sent);document.getElementById('bdtTotal').textContent=money(bdt,'৳');
+ list('salaryList',data.salary,x=>`${x.type} · হাতে ${money(x.net)} · কর্তন ${money(x.deduct)}`);
+ list('txList',data.tx,x=>`${x.type} · ${x.cat} · ${x.desc||''} · ${money(x.amount)}`);
+ list('rmList',data.remit,x=>`${money(x.yen)} × ${x.rate} = ${money(x.yen*x.rate,'৳')} · পেয়েছেন ${money(x.received,'৳')}`);
+ document.getElementById('docList').innerHTML=data.docs.length?data.docs.map((x,i)=>`<div class="item"><div><b>${x.type}</b><div class="muted">${x.name}</div><a href="${x.data}" download="${x.name}">ফাইল খুলুন/ডাউনলোড</a></div><button class="btn" onclick="del('docList',${i})">মুছুন</button></div>`).join(''):'<div class="muted">কোনো ফাইল নেই</div>';
+}
+function backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='my-japan-finance-backup.json';a.click()}
+function restoreFile(f){const r=new FileReader();r.onload=()=>{try{data=JSON.parse(r.result);save();alert('Backup ফিরিয়ে আনা হয়েছে')}catch(e){alert('Backup ফাইলটি সঠিক নয়')}};r.readAsText(f)}
+const bk=document.createElement('button');bk.className='btn';bk.textContent='Backup Export';bk.onclick=backup;document.querySelector('footer').before(bk);
+const ri=document.createElement('input');ri.type='file';ri.accept='.json';ri.style.maxWidth='220px';ri.onchange=()=>ri.files[0]&&restoreFile(ri.files[0]);document.querySelector('footer').before(ri);
+render();
+if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
+</script></body></html>
