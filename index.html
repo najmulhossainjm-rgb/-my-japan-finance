@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="bn">
+<html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#17365d"><meta name="description" content="Personal finance tracker for Japan">
 <link rel="manifest" href="manifest.webmanifest">
-<title>My Japan Finance</title>
+<title>Finance</title>
 <style>
 :root{--navy:#17365d;--blue:#eaf2fb;--bg:#f4f6fa;--ink:#172033;--muted:#687386;--line:#e2e7ef;--green:#16834a;--red:#c0392b}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif;color:var(--ink)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,sans-serif;color:var(--ink)}
 header{background:var(--navy);color:white;padding:22px 18px 18px;border-radius:0 0 22px 22px}
 .top{display:flex;justify-content:space-between;align-items:center}.brand{font-weight:750;font-size:19px}.sub{font-size:12px;color:#cbd8ea}
 .balance{margin-top:20px;font-size:12px;color:#d7e4f4}.amount{font-size:30px;font-weight:800;margin-top:3px}
@@ -29,141 +29,144 @@ footer{font-size:11px;color:var(--muted);text-align:center;padding:20px}
 @media(min-width:600px){main{padding-top:22px}.grid{grid-template-columns:repeat(4,1fr)}}
 </style></head>
 <body>
-<header><div class="top"><div><div class="brand">My Japan Finance</div><div class="sub">আপনার ব্যক্তিগত আয়-ব্যয়ের হিসাব</div></div><span class="pill">JPY · BDT</span></div>
-<div class="balance">বর্তমান হিসাবি অবশিষ্ট</div><div class="amount" id="balance">¥0</div></header>
+<header><div class="top"><div><div class="brand">Finance</div><div class="sub">Personal Finance Tracker</div></div><span class="pill">JPY · BDT</span></div>
+<div class="balance">Current Balance</div><div class="amount" id="balance">¥0</div></header>
 <main>
 <div class="grid">
- <div class="card metric"><small>মোট আয়</small><strong id="income">¥0</strong></div>
- <div class="card metric"><small>মোট খরচ</small><strong id="expense">¥0</strong></div>
- <div class="card metric"><small>বাংলাদেশে পাঠানো</small><strong id="sent">¥0</strong></div>
- <div class="card metric"><small>মোট সঞ্চয়*</small><strong id="saving">¥0</strong></div>
+ <div class="card metric"><small>Total Income</small><strong id="income">¥0</strong></div>
+ <div class="card metric"><small>Total Expenses</small><strong id="expense">¥0</strong></div>
+ <div class="card metric"><small>Sent to Bangladesh</small><strong id="sent">¥0</strong></div>
+ <div class="card metric"><small>Total Savings*</small><strong id="saving">¥0</strong></div>
 </div>
 <nav>
-<button class="active" data-tab="home">ওভারভিউ</button><button data-tab="salary">বেতন/বোনাস</button><button data-tab="transactions">আয়-খরচ</button><button data-tab="remit">রেমিট্যান্স</button><button data-tab="docs">ডকুমেন্ট</button>
+<button class="active" data-tab="home">Overview</button><button data-tab="salary">Salary / Bonus</button><button data-tab="transactions">Income / Expenses</button><button data-tab="remit">Remittance</button><button data-tab="docs">Documents</button>
 </nav>
 <section id="home" class="section active">
-<h2>সারাংশ</h2><div class="card"><div class="item"><span>বেতন + বোনাস (মোট)</span><b id="salaryTotal">¥0</b></div><div class="item"><span>বেতন থেকে কর্তন</span><b id="deductTotal">¥0</b></div><div class="item"><span>অন্য আয়</span><b id="otherIncome">¥0</b></div><div class="item"><span>খরচ</span><b id="expense2">¥0</b></div><div class="item"><span>বাংলাদেশে পাঠানো</span><b id="sent2">¥0</b></div><div class="item"><span>বাংলাদেশে প্রাপক পেয়েছেন</span><b id="bdtTotal">৳0</b></div></div>
-<p class="muted">*সঞ্চয় = আয় − খরচ − পাঠানো টাকা। নিজের ব্যাংক ব্যালেন্সের সঙ্গে মিলিয়ে নেবেন।</p>
+<h2>Overview Summary</h2><div class="card"><div class="item"><span>Gross Salary + Bonus</span><b id="salaryTotal">¥0</b></div><div class="item"><span>Total Deductions</span><b id="deductTotal">¥0</b></div><div class="item"><span>Net Salary + Bonus</span><b id="netSalaryTotal">¥0</b></div><div class="item"><span>Other Income</span><b id="otherIncome">¥0</b></div><div class="item"><span>Expenses</span><b id="expense2">¥0</b></div><div class="item"><span>Sent to Bangladesh</span><b id="sent2">¥0</b></div><div class="item"><span>Recipient Received (BDT)</span><b id="bdtTotal">৳0</b></div></div>
+<p class="muted">*Savings = net income − expenses − remittances. Check against your actual bank balance.</p>
 </section>
 <section id="salary" class="section">
-<h2>বেতন ও বোনাস যোগ করুন</h2><div class="card">
-<div class="row"><div><label>ধরন</label><select id="salType"><option>বেতন</option><option>বোনাস</option><option>ওভারটাইম</option></select></div><div><label>তারিখ/মাস</label><input id="salDate" type="date"></div></div>
-<div class="row"><div><label>মোট (¥)</label><input id="salGross" type="number" min="0"></div><div><label>হাতে পাওয়া (¥)</label><input id="salNet" type="number" min="0"></div></div>
-<label>কর্তন (¥)</label><input id="salDeduct" type="number" min="0"><label>নোট</label><input id="salNote">
-<button class="btn primary full" onclick="addSalary()">সংরক্ষণ করুন</button></div><h2>রেকর্ড</h2><div class="card" id="salaryList"></div>
+<h2>Add Salary or Bonus</h2><div class="card">
+<div class="row"><div><label>Type</label><select id="salType"><option>Salary</option><option>Bonus</option><option>Overtime</option></select></div><div><label>Date / Month</label><input id="salDate" type="date"></div></div>
+<div class="row"><div><label>Gross Amount (¥)</label><input id="salGross" type="number" min="0"></div><div><label>Take-home Pay (¥)</label><input id="salNet" type="number" min="0"></div></div>
+<label>Auto-calculated Deductions (¥)</label><input id="salDeduct" type="number" min="0" readonly><label>Note</label><input id="salNote">
+<button class="btn primary full" onclick="addSalary()">Save</button></div><h2>Records</h2><div class="card" id="salaryList"></div>
 </section>
 <section id="transactions" class="section">
-<h2>আয় বা খরচ যোগ করুন</h2><div class="card">
-<div class="row"><div><label>ধরন</label><select id="txType"><option>খরচ</option><option>আয়</option></select></div><div><label>তারিখ</label><input id="txDate" type="date"></div></div>
-<label>বিভাগ</label><select id="txCat"><option>খাবার</option><option>বাজার</option><option>বাসা</option><option>মোবাইল/ইন্টারনেট</option><option>পরিবহন</option><option>স্বাস্থ্য</option><option>কাপড়</option><option>বিনোদন</option><option>অন্যান্য</option></select>
-<label>বিবরণ</label><input id="txDesc" placeholder="যেমন: সুপারমার্কেট"><label>পরিমাণ (¥)</label><input id="txAmount" type="number" min="0">
-<button class="btn primary full" onclick="addTx()">সংরক্ষণ করুন</button></div><h2>রেকর্ড</h2><div class="card" id="txList"></div>
+<h2>Add Income or Expense</h2><div class="card">
+<div class="row"><div><label>Type</label><select id="txType"><option>Expense</option><option>Income</option></select></div><div><label>Date</label><input id="txDate" type="date"></div></div>
+<label>Category</label><select id="txCat"><option>Food</option><option>Groceries</option><option>Housing</option><option>Mobile / Internet</option><option>Transport</option><option>Healthcare</option><option>Clothing</option><option>Entertainment</option><option>Other</option></select>
+<label>Description</label><input id="txDesc" placeholder="e.g. Supermarket"><label>Amount (¥)</label><input id="txAmount" type="number" min="0">
+<button class="btn primary full" onclick="addTx()">Save</button></div><h2>Records</h2><div class="card" id="txList"></div>
 </section>
 <section id="remit" class="section">
-<h2>City Express রেমিট্যান্স</h2><div class="card">
-<div class="row"><div><label>তারিখ</label><input id="rmDate" type="date"></div><div><label>পাঠানো (¥)</label><input id="rmYen" type="number" min="0" oninput="calcRemit()"></div></div>
-<div class="row"><div><label>City Express রেট (৳/¥)</label><input id="rmRate" type="number" step="0.0001" placeholder="আজকের রেট লিখুন" oninput="calcRemit()"></div><div><label>ফি (¥)</label><input id="rmFee" type="number" min="0" value="0" oninput="calcRemit()"></div></div>
-<div class="item"><span>আনুমানিক BDT</span><b id="rmCalc">৳0</b></div>
-<label>প্রাপক প্রকৃত পেয়েছেন (৳)</label><input id="rmReceived" type="number" min="0"><label>রসিদ/রেফারেন্স</label><input id="rmRef">
-<button class="btn primary full" onclick="addRemit()">সংরক্ষণ করুন</button>
-<p class="muted">City Express-এর লাইভ রেট স্বয়ংক্রিয়ভাবে নিশ্চিত করা যাচ্ছে না। পাঠানোর আগে তাদের অ্যাপ/অফিসিয়াল রেট পেজে আজকের রেট দেখে এখানে লিখুন।</p>
-<a href="https://cityremit.com/ja/exchange-rates/" target="_blank">City Express-এর রেট দেখুন ↗</a>
-</div><h2>রেমিট্যান্স রেকর্ড</h2><div class="card" id="rmList"></div>
+<h2>City Express Remittance</h2><div class="card">
+<div class="row"><div><label>Date</label><input id="rmDate" type="date"></div><div><label>Amount Sent (¥)</label><input id="rmYen" type="number" min="0" oninput="calcRemit()"></div></div>
+<div class="row"><div><label>City Express Rate (BDT/¥)</label><input id="rmRate" type="number" step="0.0001" placeholder="Enter today’s rate" oninput="calcRemit()"></div><div><label>Fee (¥)</label><input id="rmFee" type="number" min="0" value="0" oninput="calcRemit()"></div></div>
+<div class="item"><span>Estimated BDT</span><b id="rmCalc">৳0</b></div>
+<label>Amount Received by Recipient (BDT)</label><input id="rmReceived" type="number" min="0"><label>Receipt / Reference</label><input id="rmRef">
+<button class="btn primary full" onclick="addRemit()">Save</button>
+<p class="muted">The live City Express rate cannot be verified automatically. Check today’s rate in their app or official rate page before sending, then enter it here.</p>
+<a href="https://cityremit.com/ja/exchange-rates/" target="_blank">View City Express Rates ↗</a>
+</div><h2>Remittance Records</h2><div class="card" id="rmList"></div>
 </section>
 <section id="docs" class="section">
-<h2>Pay Slip / Bonus Slip থেকে তথ্য পড়ুন</h2><div class="card">
-<label>Pay Slip / Bonus Slip ছবি (JPG/PNG) অথবা PDF নির্বাচন করুন</label>
+<h2>Extract Data from Pay Slip / Bonus Slip</h2><div class="card">
+<label>Select a Pay Slip / Bonus Slip image (JPG/PNG) or PDF</label>
 <input id="ocrFile" type="file" accept="image/jpeg,image/png,image/webp,application/pdf,.pdf">
-<button class="btn primary full" id="ocrStart" type="button" style="margin-top:10px">স্লিপ থেকে তথ্য পড়ুন</button>
-<p class="muted" id="ocrStatus">OCR প্রথমবার চালাতে ইন্টারনেট লাগবে। জাপানি লেখা পড়তে কিছু সময় লাগতে পারে।</p>
-<label>OCR-এ পাওয়া লেখা (প্রয়োজনে ঠিক করুন)</label><textarea id="ocrText" rows="7" placeholder="স্লিপের লেখা এখানে দেখা যাবে"></textarea>
-<div class="row"><div><label>ধরন</label><select id="ocrType"><option>বেতন</option><option>বোনাস</option><option>ওভারটাইম</option></select></div><div><label>তারিখ/মাস</label><input id="ocrDate" type="date"></div></div>
-<div class="row"><div><label>মোট (¥)</label><input id="ocrGross" type="number" min="0"></div><div><label>হাতে পাওয়া (¥)</label><input id="ocrNet" type="number" min="0"></div></div>
-<label>কর্তন (¥)</label><input id="ocrDeduct" type="number" min="0">
-<button class="btn full" id="ocrToSalary" type="button" style="margin-top:10px">তথ্য বেতন ফর্মে নিন</button>
-<p class="muted">গুরুত্বপূর্ণ: OCR ভুল পড়তে পারে। স্লিপের সঙ্গে মিলিয়ে মোট, হাতে পাওয়া ও কর্তন যাচাই করুন। এই ফাইল বা লেখা কোনো সার্ভারে আপলোড হয় না; OCR ফোনের ব্রাউজারেই হয়। OCR লাইব্রেরি/ভাষার ডেটা প্রথমবার ইন্টারনেট থেকে নামবে।</p>
+<button class="btn primary full" id="ocrStart" type="button" style="margin-top:10px">Read Slip</button>
+<p class="muted" id="ocrStatus">An internet connection is required for the first OCR scan. Reading Japanese text may take a little time.</p>
+<label>Text Extracted by OCR (edit if needed)</label><textarea id="ocrText" rows="7" placeholder="Extracted slip text will appear here"></textarea>
+<div class="row"><div><label>Type</label><select id="ocrType"><option>Salary</option><option>Bonus</option><option>Overtime</option></select></div><div><label>Date / Month</label><input id="ocrDate" type="date"></div></div>
+<div class="row"><div><label>Gross Amount (¥)</label><input id="ocrGross" type="number" min="0"></div><div><label>Take-home Pay (¥)</label><input id="ocrNet" type="number" min="0"></div></div>
+<label>Auto-calculated Deductions (¥)</label><input id="ocrDeduct" type="number" min="0" readonly>
+<button class="btn full" id="ocrToSalary" type="button" style="margin-top:10px">Copy Data to Salary Form</button>
+<p class="muted">Important: OCR may make mistakes. Verify gross pay, take-home pay, and deductions against your slip. Your file and text are not uploaded to a server; OCR runs in your phone browser. The OCR library and language data are downloaded from the internet the first time.</p>
 </div>
-<h2>ডকুমেন্ট সংরক্ষণ</h2><div class="card">
-<label>ডকুমেন্টের ধরন</label><select id="docType"><option>Pay Slip</option><option>Bonus Slip</option><option>Bill</option><option>Remittance Receipt</option><option>Tax / Insurance</option><option>Other</option></select>
-<label>ফাইল নির্বাচন করুন</label><input id="docFile" type="file" accept="image/*,.pdf">
-<button class="btn primary full" onclick="addDoc()">ফাইল সংরক্ষণ করুন</button>
-<p class="muted">ফাইল এই ফোনের ব্রাউজারে রাখা হবে। ব্রাউজারের ডেটা মুছলে ফাইল হারাতে পারে—নিয়মিত Backup নিন।</p></div><h2>সংরক্ষিত ফাইল</h2><div class="card" id="docList"></div>
+<h2>Save Documents</h2><div class="card">
+<label>Document Type</label><select id="docType"><option>Pay Slip</option><option>Bonus Slip</option><option>Bill</option><option>Remittance Receipt</option><option>Tax / Insurance</option><option>Other</option></select>
+<label>Select a file</label><input id="docFile" type="file" accept="image/*,.pdf">
+<button class="btn primary full" onclick="addDoc()">Save File</button>
+<p class="muted">Files are stored in this phone’s browser. They may be lost if browser data is cleared. Back up regularly.</p></div><h2>Saved Files</h2><div class="card" id="docList"></div>
 </section>
 <section id="backup" class="section active" style="display:block;margin-top:18px">
-<h2>Backup ও Restore</h2>
+<h2>Backup & Restore</h2>
 <div class="card">
-<p>তোমার বেতন, খরচ, রেমিট্যান্স ও ডকুমেন্টের তথ্য JSON ফাইলে সংরক্ষণ করো।</p>
-<button class="btn primary full" id="backupExport" type="button">Backup ফাইল তৈরি করুন</button>
-<p class="muted">ফাইলটি ফোনে Download হবে। এরপর Google Drive খুলে + New → File upload দিয়ে JSON ফাইলটি আপলোড করো।</p>
-<a class="btn full" style="display:block;text-align:center;text-decoration:none;margin-top:8px" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener">Google Drive খুলুন ↗</a>
+<p>Save your salary, expenses, remittances, and document records in a JSON backup file.</p>
+<button class="btn primary full" id="backupExport" type="button">Create Backup File</button>
+<p class="muted">The file will download to your phone. Open Google Drive, select + New → File upload, and upload the JSON file.</p>
+<a class="btn full" style="display:block;text-align:center;text-decoration:none;margin-top:8px" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener">Open Google Drive ↗</a>
 <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
-<label for="restoreInput">আগের Backup ফিরিয়ে আনুন (JSON)</label>
+<label for="restoreInput">Restore Previous Backup (JSON)</label>
 <input id="restoreInput" type="file" accept=".json,application/json">
-<button class="btn full" id="restoreButton" type="button" style="margin-top:8px">Backup Restore করুন</button>
-<p class="muted">Restore করলে বর্তমান অ্যাপের তথ্য Backup ফাইলের তথ্য দিয়ে প্রতিস্থাপিত হবে। আগে বর্তমান তথ্যের Backup করে নাও।</p>
+<button class="btn full" id="restoreButton" type="button" style="margin-top:8px">Restore Backup</button>
+<p class="muted">Restoring will replace current app data with the backup data. Create a backup of your current data first.</p>
 </div>
 </section>
-<footer>তথ্য এই ফোনের ব্রাউজারে থাকে। নিয়মিত Backup করে Google Drive-এ নিরাপদে রাখো।</footer>
+<footer>Your data is stored in this phone’s browser. Back it up regularly and keep a copy in Google Drive.</footer>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
 const KEY='mjf_v1'; let data=JSON.parse(localStorage.getItem(KEY)||'{"salary":[],"tx":[],"remit":[],"docs":[]}');
+// Migrate existing Bengali labels without changing saved financial records.
+const legacy={'বেতন':'Salary','বোনাস':'Bonus','ওভারটাইম':'Overtime','আয়':'Income','খরচ':'Expense','খাবার':'Food','বাজার':'Groceries','বাসা':'Housing','মোবাইল/ইন্টারনেট':'Mobile / Internet','পরিবহন':'Transport','স্বাস্থ্য':'Healthcare','কাপড়':'Clothing','বিনোদন':'Entertainment','অন্যান্য':'Other'};
+for(const x of data.salary)x.type=legacy[x.type]||x.type; for(const x of data.tx){x.type=legacy[x.type]||x.type;x.cat=legacy[x.cat]||x.cat;} for(const x of data.docs)x.type=legacy[x.type]||x.type;
 const money=(n,cur='¥')=>cur+Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2});
 const save=()=>{localStorage.setItem(KEY,JSON.stringify(data));render()};
 const val=id=>document.getElementById(id).value;
 const num=id=>Number(val(id)||0);
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,.section').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(b.dataset.tab).classList.add('active')});
-function addSalary(){if(!num('salGross')&&!num('salNet'))return alert('পরিমাণ লিখুন');const autoDeduct=Math.max(0,num('salGross')-num('salNet'));data.salary.push({type:val('salType'),date:val('salDate'),gross:num('salGross'),net:num('salNet'),deduct:num('salDeduct')||autoDeduct,note:val('salNote')});['salGross','salNet','salDeduct','salNote'].forEach(x=>document.getElementById(x).value='');save()}
+function addSalary(){if(!num('salGross')&&!num('salNet'))return alert('Enter an amount');const autoDeduct=Math.max(0,num('salGross')-num('salNet'));data.salary.push({type:val('salType'),date:val('salDate'),gross:num('salGross'),net:num('salNet'),deduct:num('salDeduct')||autoDeduct,note:val('salNote')});['salGross','salNet','salDeduct','salNote'].forEach(x=>document.getElementById(x).value='');save()}
 function autoDeduction(grossId,netId,deductId){const g=Number(document.getElementById(grossId).value||0),n=Number(document.getElementById(netId).value||0);document.getElementById(deductId).value=Math.max(0,g-n)}
 ['salGross','salNet'].forEach(id=>document.getElementById(id).addEventListener('input',()=>autoDeduction('salGross','salNet','salDeduct')));
 ['ocrGross','ocrNet'].forEach(id=>document.getElementById(id).addEventListener('input',()=>autoDeduction('ocrGross','ocrNet','ocrDeduct')));
-function addTx(){if(!num('txAmount'))return alert('পরিমাণ লিখুন');data.tx.push({type:val('txType'),date:val('txDate'),cat:val('txCat'),desc:val('txDesc'),amount:num('txAmount')});document.getElementById('txAmount').value='';document.getElementById('txDesc').value='';save()}
+function addTx(){if(!num('txAmount'))return alert('Enter an amount');data.tx.push({type:val('txType'),date:val('txDate'),cat:val('txCat'),desc:val('txDesc'),amount:num('txAmount')});document.getElementById('txAmount').value='';document.getElementById('txDesc').value='';save()}
 function calcRemit(){document.getElementById('rmCalc').textContent='৳'+Math.round(num('rmYen')*num('rmRate')).toLocaleString('en-US')}
-function addRemit(){if(!num('rmYen')||!num('rmRate'))return alert('পাঠানো ইয়েন ও City Express রেট লিখুন');data.remit.push({date:val('rmDate'),yen:num('rmYen'),rate:num('rmRate'),fee:num('rmFee'),received:num('rmReceived'),ref:val('rmRef')});['rmYen','rmRate','rmReceived','rmRef'].forEach(x=>document.getElementById(x).value='');document.getElementById('rmFee').value='0';save()}
-async function addDoc(){const f=document.getElementById('docFile').files[0];if(!f)return alert('ফাইল নির্বাচন করুন');if(f.size>4*1024*1024)return alert('প্রতি ফাইল সর্বোচ্চ 4MB');const b64=await new Promise((res,rej)=>{let r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});data.docs.push({type:val('docType'),name:f.name,mime:f.type,data:b64,date:new Date().toISOString().slice(0,10)});document.getElementById('docFile').value='';try{save()}catch(e){alert('স্টোরেজ পূর্ণ। কিছু ফাইল মুছুন বা Backup নিন।')}}
-function list(el,arr,fn){document.getElementById(el).innerHTML=arr.length?arr.map((x,i)=>`<div class="item"><div><b>${fn(x)}</b><div class="muted">${x.date||''}</div></div><button class="btn" onclick="del('${el}',${i})">মুছুন</button></div>`).join(''):'<div class="muted">এখনো কোনো রেকর্ড নেই</div>'}
-function del(el,i){let k={salaryList:'salary',txList:'tx',rmList:'remit',docList:'docs'}[el];if(confirm('এই রেকর্ড মুছবেন?')){data[k].splice(i,1);save()}}
+function addRemit(){if(!num('rmYen')||!num('rmRate'))return alert('Enter the amount in yen and the City Express rate');data.remit.push({date:val('rmDate'),yen:num('rmYen'),rate:num('rmRate'),fee:num('rmFee'),received:num('rmReceived'),ref:val('rmRef')});['rmYen','rmRate','rmReceived','rmRef'].forEach(x=>document.getElementById(x).value='');document.getElementById('rmFee').value='0';save()}
+async function addDoc(){const f=document.getElementById('docFile').files[0];if(!f)return alert('Select a file');if(f.size>4*1024*1024)return alert('Each file must be 4MB or smaller');const b64=await new Promise((res,rej)=>{let r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});data.docs.push({type:val('docType'),name:f.name,mime:f.type,data:b64,date:new Date().toISOString().slice(0,10)});document.getElementById('docFile').value='';try{save()}catch(e){alert('Storage is full. Delete some files or create a backup.')}}
+function list(el,arr,fn){document.getElementById(el).innerHTML=arr.length?arr.map((x,i)=>`<div class="item"><div><b>${fn(x)}</b><div class="muted">${x.date||''}</div></div><button class="btn" onclick="del('${el}',${i})">Delete</button></div>`).join(''):'<div class="muted">No records yet</div>'}
+function del(el,i){let k={salaryList:'salary',txList:'tx',rmList:'remit',docList:'docs'}[el];if(confirm('Delete this record?')){data[k].splice(i,1);save()}}
 function render(){
- const gross=data.salary.reduce((s,x)=>s+x.net,0), deductTotal=data.salary.reduce((s,x)=>s+(Number(x.deduct)>0?Number(x.deduct):Math.max(0,Number(x.gross||0)-Number(x.net||0))),0), other=data.tx.filter(x=>x.type==='আয়').reduce((s,x)=>s+x.amount,0), exp=data.tx.filter(x=>x.type==='খরচ').reduce((s,x)=>s+x.amount,0), sent=data.remit.reduce((s,x)=>s+x.yen,0), bdt=data.remit.reduce((s,x)=>s+x.received,0), salgross=data.salary.reduce((s,x)=>s+x.gross,0);
+ const gross=data.salary.reduce((s,x)=>s+x.net,0), netSalary=data.salary.reduce((s,x)=>s+Number(x.net||0),0), deductTotal=data.salary.reduce((s,x)=>s+(Number(x.deduct)>0?Number(x.deduct):Math.max(0,Number(x.gross||0)-Number(x.net||0))),0), other=data.tx.filter(x=>x.type==='Income').reduce((s,x)=>s+x.amount,0), exp=data.tx.filter(x=>x.type==='Expense').reduce((s,x)=>s+x.amount,0), sent=data.remit.reduce((s,x)=>s+x.yen,0), bdt=data.remit.reduce((s,x)=>s+x.received,0), salgross=data.salary.reduce((s,x)=>s+x.gross,0);
  document.getElementById('balance').textContent=money(gross+other-exp-sent);document.getElementById('income').textContent=money(gross+other);document.getElementById('expense').textContent=money(exp);document.getElementById('sent').textContent=money(sent);document.getElementById('saving').textContent=money(gross+other-exp-sent);
- document.getElementById('salaryTotal').textContent=money(salgross);document.getElementById('deductTotal').textContent=money(deductTotal);document.getElementById('otherIncome').textContent=money(other);document.getElementById('expense2').textContent=money(exp);document.getElementById('sent2').textContent=money(sent);document.getElementById('bdtTotal').textContent=money(bdt,'৳');
- list('salaryList',data.salary,x=>`${x.type} · হাতে ${money(x.net)} · কর্তন ${money(x.deduct)}`);
+ document.getElementById('salaryTotal').textContent=money(salgross);document.getElementById('deductTotal').textContent=money(deductTotal);document.getElementById('netSalaryTotal').textContent=money(netSalary);document.getElementById('otherIncome').textContent=money(other);document.getElementById('expense2').textContent=money(exp);document.getElementById('sent2').textContent=money(sent);document.getElementById('bdtTotal').textContent=money(bdt,'৳');
+ list('salaryList',data.salary,x=>`${x.type} · Take-home ${money(x.net)} · Deductions ${money(x.deduct)}`);
  list('txList',data.tx,x=>`${x.type} · ${x.cat} · ${x.desc||''} · ${money(x.amount)}`);
- list('rmList',data.remit,x=>`${money(x.yen)} × ${x.rate} = ${money(x.yen*x.rate,'৳')} · পেয়েছেন ${money(x.received,'৳')}`);
- document.getElementById('docList').innerHTML=data.docs.length?data.docs.map((x,i)=>`<div class="item"><div><b>${x.type}</b><div class="muted">${x.name}</div><a href="${x.data}" download="${x.name}">ফাইল খুলুন/ডাউনলোড</a></div><button class="btn" onclick="del('docList',${i})">মুছুন</button></div>`).join(''):'<div class="muted">কোনো ফাইল নেই</div>';
+ list('rmList',data.remit,x=>`${money(x.yen)} × ${x.rate} = ${money(x.yen*x.rate,'৳')} · Received ${money(x.received,'৳')}`);
+ document.getElementById('docList').innerHTML=data.docs.length?data.docs.map((x,i)=>`<div class="item"><div><b>${x.type}</b><div class="muted">${x.name}</div><a href="${x.data}" download="${x.name}">Open / Download File</a></div><button class="btn" onclick="del('docList',${i})">Delete</button></div>`).join(''):'<div class="muted">No files saved</div>';
 }
 function backup(){
- const payload={app:'My Japan Finance',version:1,exportedAt:new Date().toISOString(),data};
+ const payload={app:'Finance',version:1,exportedAt:new Date().toISOString(),data};
  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
  const url=URL.createObjectURL(blob);const a=document.createElement('a');
- a.href=url;a.download='my-japan-finance-backup-'+new Date().toISOString().slice(0,10)+'.json';
+ a.href=url;a.download='finance-backup-'+new Date().toISOString().slice(0,10)+'.json';
  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function restoreFile(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{
  const parsed=JSON.parse(r.result);const restored=parsed.data||parsed;
  if(!restored||!Array.isArray(restored.salary)||!Array.isArray(restored.tx)||!Array.isArray(restored.remit)||!Array.isArray(restored.docs))throw new Error('invalid');
- if(!confirm('বর্তমান তথ্য Backup ফাইলের তথ্য দিয়ে প্রতিস্থাপন হবে। চালিয়ে যাবেন?'))return;
- data=restored;save();alert('Backup সফলভাবে Restore হয়েছে');
- }catch(e){alert('Backup ফাইলটি সঠিক নয় বা পড়া যাচ্ছে না।')} };r.readAsText(f)}
+ if(!confirm('Current data will be replaced with data from this backup. Continue?'))return;
+ data=restored;save();alert('Backup restored successfully');
+ }catch(e){alert('The backup file is invalid or cannot be read.')} };r.readAsText(f)}
 document.getElementById('backupExport').onclick=backup;
 document.getElementById('restoreButton').onclick=()=>restoreFile(document.getElementById('restoreInput').files[0]);
 async function runOCR(){
- const f=document.getElementById('ocrFile').files[0]; if(!f)return alert('প্রথমে JPG/PNG ছবি অথবা PDF নির্বাচন করুন');
+ const f=document.getElementById('ocrFile').files[0]; if(!f)return alert('First select a JPG/PNG image or PDF');
  const status=document.getElementById('ocrStatus'), textBox=document.getElementById('ocrText');
- const btn=document.getElementById('ocrStart'); btn.disabled=true; status.textContent='ফাইল প্রস্তুত হচ্ছে...'; textBox.value='';
+ const btn=document.getElementById('ocrStart'); btn.disabled=true; status.textContent='Preparing file...'; textBox.value='';
  let worker;
  try{
-  if(!window.Tesseract)throw new Error('OCR লাইব্রেরি লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।');
+  if(!window.Tesseract)throw new Error('OCR library did not load. Check your internet connection.');
   worker=await Tesseract.createWorker('jpn+eng',1,{logger:m=>{if(m.status)status.textContent=m.status+(m.progress?' '+Math.round(m.progress*100)+'%':'');},langPath:'https://tessdata.projectnaptha.com/4.0.0',workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/worker.min.js',corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@5'});
   let resultText='';
   if(f.type==='application/pdf'||f.name.toLowerCase().endsWith('.pdf')){
-   if(!window.pdfjsLib)throw new Error('PDF reader লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।');
+   if(!window.pdfjsLib)throw new Error('PDF reader did not load. Check your internet connection.');
    pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
    const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;
    const max=Math.min(pdf.numPages,5);
-   for(let n=1;n<=max;n++){status.textContent='PDF পৃষ্ঠা '+n+'/'+max+' পড়া হচ্ছে...';const page=await pdf.getPage(n);const vp=page.getViewport({scale:2});const canvas=document.createElement('canvas');canvas.width=vp.width;canvas.height=vp.height;await page.render({canvasContext:canvas.getContext('2d'),viewport:vp}).promise;const r=await worker.recognize(canvas);resultText+='\n--- Page '+n+' ---\n'+r.data.text;}
-   if(pdf.numPages>5)status.textContent='প্রথম ৫টি পৃষ্ঠা পড়া হয়েছে (PDF-এ আরও পৃষ্ঠা আছে)।';
+   for(let n=1;n<=max;n++){status.textContent='PDF page '+n+'/'+max+' is being read...';const page=await pdf.getPage(n);const vp=page.getViewport({scale:2});const canvas=document.createElement('canvas');canvas.width=vp.width;canvas.height=vp.height;await page.render({canvasContext:canvas.getContext('2d'),viewport:vp}).promise;const r=await worker.recognize(canvas);resultText+='\n--- Page '+n+' ---\n'+r.data.text;}
+   if(pdf.numPages>5)status.textContent='The first 5 pages were read (the PDF has more pages).';
   }else{
    const r=await worker.recognize(f);resultText=r.data.text;
   }
@@ -174,8 +177,8 @@ async function runOCR(){
   if(vals.length){document.getElementById('ocrGross').value=Math.max(...vals);document.getElementById('ocrNet').value=Math.min(...vals);}
   const deductMatch=resultText.match(/(?:控除合計|控除額|控除合計額)[^0-9０-９]{0,12}([0-9,０-９]+)/);
   if(deductMatch)document.getElementById('ocrDeduct').value=Number(deductMatch[1].replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/,/g,''));
-  status.textContent='পড়া শেষ। নিচের টাকার অঙ্কগুলো স্লিপের সঙ্গে মিলিয়ে যাচাই করুন।';
- }catch(e){status.textContent='পড়া যায়নি: '+e.message;}
+  status.textContent='Finished. Verify the amounts below against your slip.';
+ }catch(e){status.textContent='Could not read: '+e.message;}
  finally{if(worker)await worker.terminate();btn.disabled=false;}
 }
 document.getElementById('ocrStart').addEventListener('click',runOCR);
